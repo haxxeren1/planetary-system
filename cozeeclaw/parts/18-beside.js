@@ -50,6 +50,7 @@
   addEventListener('pointerdown', e => { if (!$('arts').contains(e.target) && $('arts').classList.contains('open')) { $('arts').classList.remove('open'); sideNative(); } });
   $('cfiles').onclick = e => { e.stopPropagation(); delete sideOf(thread).ftab; filesMenu(); };
   setTimeout(renderArts, 0);
+  UI.openArt = openArt; UI.chatArts = chatArts; UI.arts = () => ARTS;      /* for worlds that show a chat's pages themselves (the cosmos) */
   function sideTell(msg) { const k = JSON.stringify(msg); if (!NATIVE || k === SIDE.sent) return; SIDE.sent = k; window.webkit.messageHandlers.meadow.postMessage(msg); }
   /* where the panel sits: beside a prototype it takes the prototype's place exactly; out in the world it fills the wider side of the chat
      (measured from where the chat rests, not where it is mid-slide: a chat still sliding up from below gave a squashed panel for up to 0.4 s, 8 Dec 2026) */

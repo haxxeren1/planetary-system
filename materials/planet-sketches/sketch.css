@@ -1,0 +1,19 @@
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-stretch:75% 100%;src:url("../../cozeeclaw/fonts/InstrumentSans.ttf")}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{font:500 14px/1.45 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.hud{position:fixed;left:24px;bottom:22px;max-width:400px;pointer-events:none}
+.hud h1{font-size:30px;line-height:1.1;font-weight:650;font-stretch:85%;letter-spacing:-.01em;margin:0 0 6px}
+.hud p{margin:0;text-wrap:pretty}
+.hud.top{top:24px;bottom:auto;max-width:320px}
+nav,.tod{position:fixed;right:20px;display:flex;gap:2px;padding:4px;border-radius:99px;background:#fff;box-shadow:0 2px 10px #0003}
+nav{bottom:22px}.tod{top:20px}
+nav a,.tod button{font:600 13px/1 inherit;font-family:inherit;border:0;background:none;color:#333;padding:10px 13px;border-radius:99px;text-decoration:none;cursor:pointer}
+nav a[aria-current],.tod button[aria-pressed=true]{background:#26324a;color:#fff}
+:focus-visible{outline:3px solid #2c6bed;outline-offset:2px}
+.lb{position:fixed;left:0;top:0;font:600 13px/1 inherit;font-family:inherit;border:0;border-radius:99px;padding:6px 10px;background:#ffffffe6;color:#222;white-space:nowrap;cursor:pointer;will-change:transform}
+.lb i{font-style:normal;font-weight:500;margin-left:6px;color:#555}
+.lb[data-s=idle]{background:#ffffffb8}.lb[data-s=idle] i{display:none}
+.lb[data-s=waiting]{background:#ffd23f}.lb[data-s=waiting] i{color:#222}
+.lb[data-s=done] i{color:#14703a}.lb[data-s=working] i{color:#2450b5}
+@media(max-width:720px){.hud.top{top:72px}.hud{left:16px;right:16px;bottom:76px;max-width:none}.hud h1{font-size:24px}.hud p{font-size:13px}nav{left:16px;right:16px;bottom:16px;justify-content:space-between}nav a{padding:10px 9px}.tod{right:16px;top:16px}.lb{font-size:11px;padding:5px 8px}.lb[data-s=working] i,.lb[data-s=done] i{display:none}}

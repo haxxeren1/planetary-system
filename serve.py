@@ -1013,6 +1013,38 @@ def _describe_changes(key, diff):
         _CHG[key] = res
 
 
+def holdings(pk):
+    """What a world can show a chat as holding (the cosmos world): the project's notes and sources, and each prototype's assets. It only lists files,
+    and only ones inside the project's own folder that the page is already allowed to open (FILES_OK)."""
+    base = PROJECTS[pk]
+    inside = lambda p: (os.path.realpath(p) + os.sep).startswith(base + os.sep) and (os.path.realpath(p) + os.sep).startswith(FILES_OK + os.sep)
+
+    def entry(p, where):
+        return {'name': os.path.basename(p), 'path': p, 'where': where}
+
+    def under(folder, where, cap=60):
+        out = []
+        for d, dirs, names in os.walk(folder):
+            dirs[:] = sorted(x for x in dirs if not x.startswith(('.', '_')) and x != 'node_modules') if d.count(os.sep) - folder.count(os.sep) < 3 else []
+            for n in sorted(names):
+                p = os.path.join(d, n)
+                if n.startswith('.') or n == 'README.md' or not inside(p):      # the READMEs only explain the empty folders
+                    continue
+                sub = os.path.relpath(d, folder)
+                out.append(entry(p, where if sub == '.' else where + ' / ' + sub))
+                if len(out) >= cap:
+                    return out
+        return out
+
+    notes = [entry(p, 'Project notes') for p in (os.path.join(base, n) for n in ('STATUS.md', 'JOURNAL.md', 'CLAUDE.md')) if os.path.isfile(p) and inside(p)]
+    outputs, assets = os.path.join(base, 'outputs'), {}
+    for fam in (os.listdir(outputs) if os.path.isdir(outputs) else []):
+        got = under(os.path.join(outputs, fam, 'assets'), 'Prototype assets')
+        if got:
+            assets[fam] = got
+    return {'context': notes + under(os.path.join(base, 'sources'), 'Sources'), 'assets': assets}
+
+
 def _worlds():
     """the worlds this copy has: a folder cozeeclaw/worlds/<name>-world holding <name>.js. The page shows a button only for these."""
     wd = os.path.join(ROOT, 'cozeeclaw', 'worlds')
@@ -1188,6 +1220,8 @@ def api(h, method, path, body):
     if u.path == '/api/shared-changes':                     # what changed since the last push, in plain words (asked when she opens the Push card)
         qs = parse_qs(u.query)
         return 200, shared_changes(pk, (qs.get('fam') or [''])[0], (qs.get('v') or [''])[0])
+    if u.path == '/api/holdings':                           # only lists files, for a world that shows what a chat holds
+        return 200, holdings(pk)
     with LOCK:
         if u.path == '/api/families':
             return 200, {'families': list_families(pk)}
